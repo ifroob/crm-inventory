@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -20,7 +21,7 @@ import {
 } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
-import { Plus, Download, Search, Filter, Edit, Trash2, X, Car } from 'lucide-react';
+import { Plus, Download, Search, Filter, Edit, Trash2, X } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -47,6 +48,7 @@ function App() {
   const [editingCar, setEditingCar] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [showFilters, setShowFilters] = useState(true);
+  const [selectedCars, setSelectedCars] = useState([]);
   
   // Filter states
   const [filters, setFilters] = useState({
@@ -174,6 +176,22 @@ function App() {
     setSearchTerm('');
   };
 
+  const handleSelectAll = (checked) => {
+    if (checked) {
+      setSelectedCars(filteredCars.map(car => car.id));
+    } else {
+      setSelectedCars([]);
+    }
+  };
+
+  const handleSelectCar = (carId, checked) => {
+    if (checked) {
+      setSelectedCars([...selectedCars, carId]);
+    } else {
+      setSelectedCars(selectedCars.filter(id => id !== carId));
+    }
+  };
+
   const handleAddCar = async () => {
     try {
       await axios.post(`${API}/cars`, formData);
@@ -211,6 +229,25 @@ function App() {
     } catch (error) {
       console.error('Error deleting car:', error);
       toast.error('Failed to delete car');
+    }
+  };
+
+  const handleDeleteSelected = async () => {
+    if (selectedCars.length === 0) {
+      toast.error('No vehicles selected');
+      return;
+    }
+
+    if (!window.confirm(`Delete ${selectedCars.length} selected vehicle(s)?`)) return;
+
+    try {
+      await Promise.all(selectedCars.map(id => axios.delete(`${API}/cars/${id}`)));
+      toast.success(`${selectedCars.length} vehicle(s) deleted`);
+      setSelectedCars([]);
+      fetchCars();
+    } catch (error) {
+      console.error('Error deleting cars:', error);
+      toast.error('Failed to delete vehicles');
     }
   };
 
@@ -285,12 +322,13 @@ function App() {
           />
         </div>
         <div>
-          <Label htmlFor="stock_no">Stock No</Label>
+          <Label htmlFor="stock_no">Stock No (e.g., 1234A)</Label>
           <Input
             id="stock_no"
             data-testid="car-form-stock-no"
             value={formData.stock_no}
             onChange={(e) => setFormData({ ...formData, stock_no: e.target.value })}
+            placeholder="1234A"
           />
         </div>
         <div>
@@ -478,6 +516,17 @@ function App() {
         <div className="header-content">
           <h1 className="app-title">Car Inventory System</h1>
           <div className="header-actions">
+            {selectedCars.length > 0 && (
+              <Button
+                onClick={handleDeleteSelected}
+                variant="destructive"
+                className="delete-selected-btn"
+                data-testid="delete-selected-btn"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete ({selectedCars.length})
+              </Button>
+            )}
             <Button
               onClick={handleExport}
               variant="outline"
@@ -660,6 +709,7 @@ function App() {
             </Button>
             <div className="inventory-count" data-testid="inventory-count">
               Showing {filteredCars.length} of {cars.length} vehicles
+              {selectedCars.length > 0 && ` (${selectedCars.length} selected)`}
             </div>
           </div>
 
@@ -674,12 +724,24 @@ function App() {
               <table className="inventory-table" data-testid="inventory-table">
                 <thead>
                   <tr>
+                    <th className="col-checkbox">
+                      <Checkbox
+                        checked={selectedCars.length === filteredCars.length && filteredCars.length > 0}
+                        onCheckedChange={handleSelectAll}
+                        data-testid="select-all-checkbox"
+                      />
+                    </th>
                     <th className="col-image">Image</th>
-                    <th className="col-info">Vehicle Info</th>
-                    <th className="col-stock">Stock No</th>
                     <th className="col-category">Category</th>
+                    <th className="col-model-name">Model Name</th>
+                    <th className="col-model">Model</th>
+                    <th className="col-stock">Stock No</th>
+                    <th className="col-year">Year</th>
                     <th className="col-vin">VIN</th>
-                    <th className="col-colors">Colors</th>
+                    <th className="col-accessories">Accessories</th>
+                    <th className="col-ext-color">Ext. Color</th>
+                    <th className="col-int-color">Int. Color</th>
+                    <th className="col-dis">DIS</th>
                     <th className="col-price">MSRP</th>
                     <th className="col-price">Advertised</th>
                     <th className="col-status">Online</th>
@@ -691,7 +753,18 @@ function App() {
                 </thead>
                 <tbody>
                   {filteredCars.map((car) => (
-                    <tr key={car.id} data-testid={`car-row-${car.id}`}>
+                    <tr 
+                      key={car.id} 
+                      data-testid={`car-row-${car.id}`}
+                      className={selectedCars.includes(car.id) ? 'selected' : ''}
+                    >
+                      <td className="col-checkbox">
+                        <Checkbox
+                          checked={selectedCars.includes(car.id)}
+                          onCheckedChange={(checked) => handleSelectCar(car.id, checked)}
+                          data-testid={`select-car-${car.id}`}
+                        />
+                      </td>
                       <td className="col-image">
                         <div className="car-image-wrapper">
                           <img 
@@ -705,27 +778,20 @@ function App() {
                           />
                         </div>
                       </td>
-                      <td className="col-info">
-                        <div className="vehicle-info">
-                          <div className="vehicle-name" data-testid={`car-title-${car.id}`}>
-                            {car.year} {car.model_name}
-                          </div>
-                          <div className="vehicle-model" data-testid={`car-model-${car.id}`}>
-                            {car.model}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="col-stock" data-testid={`car-stock-${car.id}`}>{car.stock_no}</td>
                       <td className="col-category">{car.category}</td>
+                      <td className="col-model-name" data-testid={`car-title-${car.id}`}>
+                        {car.model_name}
+                      </td>
+                      <td className="col-model" data-testid={`car-model-${car.id}`}>{car.model}</td>
+                      <td className="col-stock" data-testid={`car-stock-${car.id}`}>{car.stock_no}</td>
+                      <td className="col-year">{car.year}</td>
                       <td className="col-vin">
                         <span className="vin-text">{car.vin}</span>
                       </td>
-                      <td className="col-colors">
-                        <div className="color-info">
-                          <div><span className="color-label">Ext:</span> {car.ext_color}</div>
-                          <div><span className="color-label">Int:</span> {car.int_color}</div>
-                        </div>
-                      </td>
+                      <td className="col-accessories">{car.accessories || '-'}</td>
+                      <td className="col-ext-color">{car.ext_color}</td>
+                      <td className="col-int-color">{car.int_color}</td>
+                      <td className="col-dis">${car.dis.toLocaleString()}</td>
                       <td className="col-price">${car.total_msrp.toLocaleString()}</td>
                       <td className="col-price">${car.advertised.toLocaleString()}</td>
                       <td className="col-status">

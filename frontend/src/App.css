@@ -39,7 +39,8 @@
 }
 
 .export-btn,
-.add-btn {
+.add-btn,
+.delete-selected-btn {
   font-weight: 500;
   border-radius: 8px;
   padding: 0.625rem 1.25rem;
@@ -67,6 +68,17 @@
   background: #f8f9fa;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.delete-selected-btn {
+  background: #dc3545;
+  color: white;
+}
+
+.delete-selected-btn:hover {
+  background: #c82333;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
 }
 
 .main-layout {
@@ -202,7 +214,7 @@
   background: white;
   border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .inventory-table {
@@ -235,12 +247,25 @@
   background: #f7fafc;
 }
 
+.inventory-table tbody tr.selected {
+  background: #e6f3ff;
+}
+
+.inventory-table tbody tr.selected:hover {
+  background: #d0e7ff;
+}
+
 .inventory-table tbody td {
   padding: 1rem 0.75rem;
   vertical-align: middle;
 }
 
 /* Column Specific Styles */
+.col-checkbox {
+  width: 50px;
+  text-align: center;
+}
+
 .col-image {
   width: 120px;
 }
@@ -259,35 +284,33 @@
   object-fit: cover;
 }
 
-.col-info {
-  min-width: 180px;
+.col-category {
+  min-width: 90px;
+  color: #4a5568;
+  font-weight: 500;
 }
 
-.vehicle-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.vehicle-name {
+.col-model-name {
+  min-width: 140px;
   font-weight: 600;
   color: #1a202c;
-  font-size: 0.9375rem;
 }
 
-.vehicle-model {
-  color: #718096;
-  font-size: 0.8125rem;
-}
-
-.col-stock {
+.col-model {
   min-width: 100px;
-  font-weight: 500;
   color: #4a5568;
 }
 
-.col-category {
+.col-stock {
   min-width: 90px;
+  font-weight: 600;
+  color: #667eea;
+  font-size: 0.9375rem;
+}
+
+.col-year {
+  min-width: 70px;
+  font-weight: 500;
   color: #4a5568;
 }
 
@@ -301,21 +324,28 @@
   color: #2d3748;
 }
 
-.col-colors {
-  min-width: 140px;
-}
-
-.color-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.8125rem;
+.col-accessories {
+  min-width: 150px;
   color: #4a5568;
+  font-size: 0.8125rem;
 }
 
-.color-label {
+.col-ext-color {
+  min-width: 120px;
+  color: #2d3748;
+  font-weight: 500;
+}
+
+.col-int-color {
+  min-width: 120px;
+  color: #2d3748;
+  font-weight: 500;
+}
+
+.col-dis {
+  min-width: 80px;
   font-weight: 600;
-  color: #718096;
+  color: #e53e3e;
 }
 
 .col-price {
@@ -372,15 +402,23 @@
 }
 
 /* Responsive Design */
+@media (max-width: 1600px) {
+  .col-accessories,
+  .col-campaign {
+    display: none;
+  }
+}
+
 @media (max-width: 1400px) {
-  .col-vin {
+  .col-vin,
+  .col-dis {
     display: none;
   }
 }
 
 @media (max-width: 1200px) {
-  .col-campaign,
-  .col-colors {
+  .col-int-color,
+  .col-ext-color {
     display: none;
   }
 }
@@ -392,10 +430,6 @@
   
   .filters-sidebar {
     width: 240px;
-  }
-  
-  .table-container {
-    overflow-x: auto;
   }
 }
 
@@ -409,7 +443,8 @@
   }
   
   .export-btn,
-  .add-btn {
+  .add-btn,
+  .delete-selected-btn {
     flex: 1;
   }
   
