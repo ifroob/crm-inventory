@@ -16,7 +16,7 @@
 }
 
 .header-content {
-  max-width: 1600px;
+  max-width: 1800px;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
@@ -71,7 +71,7 @@
 
 .main-layout {
   display: flex;
-  max-width: 1600px;
+  max-width: 1800px;
   margin: 0 auto;
   gap: 1.5rem;
   padding: 1.5rem;
@@ -197,86 +197,136 @@
   font-size: 1.125rem;
 }
 
-.inventory-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 1.5rem;
-}
-
-@media (max-width: 640px) {
-  .inventory-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.car-card {
+/* Table Styles */
+.table-container {
   background: white;
   border-radius: 12px;
-  padding: 1.5rem;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  transition: transform 0.2s, box-shadow 0.2s;
+  overflow: hidden;
 }
 
-.car-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
-}
-
-.car-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid #e8eef3;
-}
-
-.car-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #1a202c;
-  margin: 0 0 0.25rem 0;
-}
-
-.car-model {
+.inventory-table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 0.875rem;
-  color: #718096;
-  margin: 0;
 }
 
-.card-actions {
-  display: flex;
-  gap: 0.25rem;
+.inventory-table thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
 }
 
-.car-details {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
+.inventory-table thead th {
+  padding: 1rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
-.detail-row {
+.inventory-table tbody tr {
+  border-bottom: 1px solid #e8eef3;
+  transition: background-color 0.2s;
+}
+
+.inventory-table tbody tr:hover {
+  background: #f7fafc;
+}
+
+.inventory-table tbody td {
+  padding: 1rem 0.75rem;
+  vertical-align: middle;
+}
+
+/* Column Specific Styles */
+.col-image {
+  width: 120px;
+}
+
+.car-image-wrapper {
+  width: 100px;
+  height: 70px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e8eef3;
+}
+
+.car-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.col-info {
+  min-width: 180px;
+}
+
+.vehicle-info {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-.detail-row.full-width {
-  grid-column: 1 / -1;
+.vehicle-name {
+  font-weight: 600;
+  color: #1a202c;
+  font-size: 0.9375rem;
 }
 
-.detail-label {
-  font-size: 0.75rem;
+.vehicle-model {
+  color: #718096;
+  font-size: 0.8125rem;
+}
+
+.col-stock {
+  min-width: 100px;
   font-weight: 500;
-  color: #a0aec0;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: #4a5568;
 }
 
-.detail-value {
-  font-size: 0.875rem;
+.col-category {
+  min-width: 90px;
+  color: #4a5568;
+}
+
+.col-vin {
+  min-width: 160px;
+}
+
+.vin-text {
+  font-family: 'Courier New', monospace;
+  font-size: 0.8125rem;
   color: #2d3748;
-  font-weight: 500;
+}
+
+.col-colors {
+  min-width: 140px;
+}
+
+.color-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  color: #4a5568;
+}
+
+.color-label {
+  font-weight: 600;
+  color: #718096;
+}
+
+.col-price {
+  min-width: 100px;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.col-status {
+  min-width: 90px;
+  text-align: center;
 }
 
 .status-badge {
@@ -299,6 +349,21 @@
   color: #721c24;
 }
 
+.col-campaign {
+  min-width: 120px;
+  color: #4a5568;
+}
+
+.col-actions {
+  width: 100px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: center;
+}
+
 /* Dialog Overrides */
 [data-testid="add-car-dialog"] .DialogContent,
 [data-testid="edit-car-dialog"] .DialogContent {
@@ -307,6 +372,19 @@
 }
 
 /* Responsive Design */
+@media (max-width: 1400px) {
+  .col-vin {
+    display: none;
+  }
+}
+
+@media (max-width: 1200px) {
+  .col-campaign,
+  .col-colors {
+    display: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .main-layout {
     padding: 1rem;
@@ -314,6 +392,10 @@
   
   .filters-sidebar {
     width: 240px;
+  }
+  
+  .table-container {
+    overflow-x: auto;
   }
 }
 
@@ -333,5 +415,14 @@
   
   .main-layout {
     flex-direction: column;
+  }
+  
+  .inventory-table {
+    font-size: 0.8125rem;
+  }
+  
+  .inventory-table thead th,
+  .inventory-table tbody td {
+    padding: 0.75rem 0.5rem;
   }
 }

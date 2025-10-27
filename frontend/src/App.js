@@ -20,10 +20,23 @@ import {
 } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
-import { Plus, Download, Search, Filter, Edit, Trash2, X } from 'lucide-react';
+import { Plus, Download, Search, Filter, Edit, Trash2, X, Car } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+
+// Generic car images by category
+const getCarImage = (category) => {
+  const images = {
+    'SUV': 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=200&h=150&fit=crop',
+    'Sedan': 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=200&h=150&fit=crop',
+    'Truck': 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=200&h=150&fit=crop',
+    'Coupe': 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=200&h=150&fit=crop',
+    'Convertible': 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=200&h=150&fit=crop',
+    'default': 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=200&h=150&fit=crop'
+  };
+  return images[category] || images['default'];
+};
 
 function App() {
   const [cars, setCars] = useState([]);
@@ -657,98 +670,104 @@ function App() {
               <p>No vehicles found</p>
             </div>
           ) : (
-            <div className="inventory-grid">
-              {filteredCars.map((car) => (
-                <div key={car.id} className="car-card" data-testid={`car-card-${car.id}`}>
-                  <div className="car-card-header">
-                    <div>
-                      <h3 className="car-title" data-testid={`car-title-${car.id}`}>
-                        {car.year} {car.model_name}
-                      </h3>
-                      <p className="car-model" data-testid={`car-model-${car.id}`}>{car.model}</p>
-                    </div>
-                    <div className="card-actions">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEditDialog(car)}
-                        data-testid={`edit-car-${car.id}`}
-                      >
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDeleteCar(car.id)}
-                        data-testid={`delete-car-${car.id}`}
-                      >
-                        <Trash2 className="w-4 h-4 text-red-500" />
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="car-details">
-                    <div className="detail-row">
-                      <span className="detail-label">Stock No:</span>
-                      <span className="detail-value" data-testid={`car-stock-${car.id}`}>{car.stock_no}</span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="detail-label">Category:</span>
-                      <span className="detail-value">{car.category}</span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="detail-label">VIN:</span>
-                      <span className="detail-value">{car.vin}</span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="detail-label">Exterior:</span>
-                      <span className="detail-value">{car.ext_color}</span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="detail-label">Interior:</span>
-                      <span className="detail-value">{car.int_color}</span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="detail-label">MSRP:</span>
-                      <span className="detail-value">${car.total_msrp.toLocaleString()}</span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="detail-label">Advertised:</span>
-                      <span className="detail-value">${car.advertised.toLocaleString()}</span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="detail-label">Online:</span>
-                      <span className={`status-badge ${car.online === 'yes' ? 'status-yes' : 'status-no'}`}>
-                        {car.online}
-                      </span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="detail-label">Promotable:</span>
-                      <span className={`status-badge ${car.promotable === 'yes' ? 'status-yes' : 'status-no'}`}>
-                        {car.promotable}
-                      </span>
-                    </div>
-                    <div className="detail-row">
-                      <span className="detail-label">Presold:</span>
-                      <span className={`status-badge ${car.presold === 'yes' ? 'status-yes' : 'status-no'}`}>
-                        {car.presold}
-                      </span>
-                    </div>
-                    {car.campaign && (
-                      <div className="detail-row">
-                        <span className="detail-label">Campaign:</span>
-                        <span className="detail-value">{car.campaign}</span>
-                      </div>
-                    )}
-                    {car.comments && (
-                      <div className="detail-row full-width">
-                        <span className="detail-label">Comments:</span>
-                        <span className="detail-value">{car.comments}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+            <div className="table-container">
+              <table className="inventory-table" data-testid="inventory-table">
+                <thead>
+                  <tr>
+                    <th className="col-image">Image</th>
+                    <th className="col-info">Vehicle Info</th>
+                    <th className="col-stock">Stock No</th>
+                    <th className="col-category">Category</th>
+                    <th className="col-vin">VIN</th>
+                    <th className="col-colors">Colors</th>
+                    <th className="col-price">MSRP</th>
+                    <th className="col-price">Advertised</th>
+                    <th className="col-status">Online</th>
+                    <th className="col-status">Promotable</th>
+                    <th className="col-status">Presold</th>
+                    <th className="col-campaign">Campaign</th>
+                    <th className="col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredCars.map((car) => (
+                    <tr key={car.id} data-testid={`car-row-${car.id}`}>
+                      <td className="col-image">
+                        <div className="car-image-wrapper">
+                          <img 
+                            src={getCarImage(car.category)} 
+                            alt={car.model_name}
+                            className="car-image"
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = 'https://via.placeholder.com/200x150/667eea/ffffff?text=Car';
+                            }}
+                          />
+                        </div>
+                      </td>
+                      <td className="col-info">
+                        <div className="vehicle-info">
+                          <div className="vehicle-name" data-testid={`car-title-${car.id}`}>
+                            {car.year} {car.model_name}
+                          </div>
+                          <div className="vehicle-model" data-testid={`car-model-${car.id}`}>
+                            {car.model}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="col-stock" data-testid={`car-stock-${car.id}`}>{car.stock_no}</td>
+                      <td className="col-category">{car.category}</td>
+                      <td className="col-vin">
+                        <span className="vin-text">{car.vin}</span>
+                      </td>
+                      <td className="col-colors">
+                        <div className="color-info">
+                          <div><span className="color-label">Ext:</span> {car.ext_color}</div>
+                          <div><span className="color-label">Int:</span> {car.int_color}</div>
+                        </div>
+                      </td>
+                      <td className="col-price">${car.total_msrp.toLocaleString()}</td>
+                      <td className="col-price">${car.advertised.toLocaleString()}</td>
+                      <td className="col-status">
+                        <span className={`status-badge ${car.online === 'yes' ? 'status-yes' : 'status-no'}`}>
+                          {car.online}
+                        </span>
+                      </td>
+                      <td className="col-status">
+                        <span className={`status-badge ${car.promotable === 'yes' ? 'status-yes' : 'status-no'}`}>
+                          {car.promotable}
+                        </span>
+                      </td>
+                      <td className="col-status">
+                        <span className={`status-badge ${car.presold === 'yes' ? 'status-yes' : 'status-no'}`}>
+                          {car.presold}
+                        </span>
+                      </td>
+                      <td className="col-campaign">{car.campaign || '-'}</td>
+                      <td className="col-actions">
+                        <div className="action-buttons">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openEditDialog(car)}
+                            data-testid={`edit-car-${car.id}`}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteCar(car.id)}
+                            data-testid={`delete-car-${car.id}`}
+                          >
+                            <Trash2 className="w-4 h-4 text-red-500" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </main>
